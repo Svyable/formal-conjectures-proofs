@@ -1,15 +1,52 @@
-# Erdős 963: affine collision wall (free variant)
-Status: CLAIM / written theorem + computational evidence; target Lean replay pending. No claim of original conjecture resolution, or new literature theorem. No Palomar submission.
+# Erdős 963: affine collision wall (free finite variant)
 
-Scan: [FC source at cf60de791cff8b8c2fb55d4d0c1f30359bb52047](https://github.com/Svyable/formal-conjectures/blob/cf60de791cff8b8c2fb55d4d0c1f30359bb52047/FormalConjectures/ErdosProblems/963.lean); original [Erdős #963](https://www.erdosproblems.com/963) asks for the logarithmic bound for arbitrary real sets; positive-real variant is also open. [Current research](https://erdosproblems.ai/wiki/research/erdos_963/proof_sketch) already uses affine coherence. General modeling/embedding is classical: [Ruzsa’s Problem on Bi-Sidon Sets, Prop. 1](https://link.springer.com/article/10.1007/s00493-025-00151-5). Palomar site search + recent.json inspected for Erdos963/dissociated; no match in recent snapshot, not a complete registry audit, not evidence of novelty. #481 already solved in Lean; #313 two-prime extension known (arXiv:1812.06566). Selected this free variant by value/effort and short kernel closure, not by claiming a new FC solution.
+This packet isolates an unconditional finite affine-dissociation statement. It makes no claim to historical novelty or to a resolution of Erdős #963. Certification is revision-specific: a commit is accepted only when its dedicated CI workflow compiles the complete file with warnings as errors, checks all eleven named axiom reports, rejects proof placeholders and native evaluation, and passes the independent finite replay.
 
-## Exact spec and bridge
-Let finite indexed affine rays be a_i+t b_i with natural coefficients. Indexed dissociation means the subset-sum map is injective (index repetitions are not silently collapsed). For injective scalar families this is the ordinary set notion by relabeling; this packet does not formalize that relabeling or the arbitrary-real extremal statement.
-Define pair-dissociation by injectivity of the vector of subset sums (sum a_i, sum b_i). For t > sum_i a_i, scalar dissociation iff pair-dissociation. For each fixed pair of subsets, a collision either is permanent (both coefficients agree) or happens at at most one parameter. Backwards proof: scalar equality -> low digit modulo t -> high digit by cancellation; two evaluations -> product of differences = 0. All subsets fit the low-digit bound. No density-to-pointwise inference.
+## Exact specification
 
-Pyramid: certified Collatz affine coefficient substitution and exact alignment (Svyable/collatz PR #71, de43922c8d93a357afd596aed902b62da39bbd58). Bridge: affine subset sums are evaluations of coefficient pairs. Clone: independent Lean proof in this packet, no proof status inherited. Reflect: finite carry and permanent balanced collisions are distinct obstructions. Setting b_i=1 gives the affine equal-cardinality variant.
+Let a finite indexed family be `a_i + t * b_i`, with natural coefficients. Indexed dissociation means that its subset-sum map is injective: repeated values retain their distinct indices.
 
-## Tests and repro
-Positive and perturbation: [0,1,2,4] shifted by t>7 is indexed dissociated. Falsifier: [0,1,2,3] shifted by any t has balanced relation 0+3=1+2. Boundary: coefficients (1,0),(0,1) collide at t=total=1. Heuristic null: t=1 fails even for pair-dissociated families. Exhaustive JS replay in-session: 7381 coefficient families, 1727605 ordered subset-pair checks (two safe parameters per pair); 946 pair-dissociated families fail at t=1; 270 at t=total. Python replay committed, not yet run in CI. Reproduce with `python3 replay.py`, `lake exe cache get`, `lake env lean -DwarningAsError=true Solution.lean` in this directory; exact 11 declaration axiom audit in workflow. Mathlib pinned 065356127b1dc0016f66b7283ce0ce2c4055aa55, Lean v4.35.0-rc2.
+Pair dissociation means injectivity of the pair of subset sums `(sum a_i, sum b_i)`. The main equivalence is:
 
-Next flip: prove a quantitative extraction theorem for pair-dissociated subsets rather than merely encode them. The original #963 asks for all real sets and logarithmic size: neither reduction nor resolution established. A free-variant theorem only, not a registry row counted as novelty.
+> If `sum_i a_i < t`, indexed dissociation at `t` is equivalent to pair dissociation.
+
+For each fixed pair of subsets, a collision at two distinct parameters forces both coefficient sums to agree. Those equalities then force a collision at every parameter. Otherwise that pair collides at at most one parameter.
+
+The proof first recovers the low coordinate modulo `t`, then cancels multiplication to recover the high coordinate. Every subset satisfies the low-coordinate bound. Two evaluations determine the coefficients by subtraction over the integers.
+
+## Scope and bridge ledger
+
+The model is finite and indexed, with natural coefficients and a strict parameter bound. Each hypothesis is explicit in `Solution.lean`. No density statement is used.
+
+The source target is [FC #963 at cf60de791cff8b8c2fb55d4d0c1f30359bb52047](https://github.com/Svyable/formal-conjectures/blob/cf60de791cff8b8c2fb55d4d0c1f30359bb52047/FormalConjectures/ErdosProblems/963.lean), whose arbitrary-real and positive-real extraction statements are not proved here. The relabeling from indexed dissociation to Mathlib's set-valued `AddDissociated` is also not formalized here.
+
+Pyramid: affine coefficient arithmetic suggests the model. Bridge: summation preserves the two affine coefficients. Clone: this packet proves that bridge independently; no proof status is inherited from another repository. Reflect: finite carry and permanent balanced relations are distinct obstructions. Setting every `b_i = 1` gives the equal-cardinality translation variant.
+
+The mechanism is elementary finite radix modeling. An earlier Palomar recent-snapshot scan was incomplete and does not establish uniqueness. No Palomar submission has been made, and no original-problem or novelty status is requested.
+
+## Positive example and falsifiers
+
+- Positive perturbation: `[0, 1, 2, 4]` shifted by any `t > 7` is indexed dissociated.
+- Permanent obstruction: `[0, 1, 2, 3]` shifted by any `t` retains `0 + 3 = 1 + 2`.
+- Strict boundary: coefficient pairs `(1, 0)` and `(0, 1)` collide at `t = sum a_i = 1`.
+- Heuristic null: choosing `t = 1` can fail even when the coefficient pairs are dissociated.
+
+The Python replay enumerates all families of length zero through four with both coefficients in `{0, 1, 2}`: 7,381 families and 1,727,605 ordered subset pairs, each checked at two safe parameters. The pinned expected counts are 946 heuristic-null failures, 270 boundary failures, 6,308 permanent-collision families, and 1,073 pair-dissociated families. This replay has independently completed with exit code zero. It is a finite cross-check, not the universal proof.
+
+## Reproduction and acceptance gate
+
+Run from this directory:
+
+```sh
+python3 replay.py
+lake exe cache get
+lake env lean -DwarningAsError=true Solution.lean
+```
+
+Lean is pinned to `v4.35.0-rc2`, Mathlib to `065356127b1dc0016f66b7283ce0ce2c4055aa55`, and all transitive dependencies are locked in `lake-manifest.json`.
+
+The workflow checks out and records the exact submitted commit. It audits these declarations: `encode_eq`, `radix_eq_iff`, `two_points`, `sum_le_total`, `safe_iff`, `collision_two_points`, `permanent_collision`, `boundary_falsifier`, `balanced_falsifier`, `perturbation_pair`, and `positive_perturbation`. The only permitted axioms are `propext`, `Classical.choice`, and `Quot.sound`.
+
+## Exact wall and next flip
+
+A quantitative extraction theorem for pair-dissociated subsets remains absent. Encoding an already dissociated family supplies no lower bound on the size of such a family. The next useful step is an extraction bound with hypotheses that can actually be discharged for the original real-set problem; this packet establishes neither that reduction nor the original resolution.

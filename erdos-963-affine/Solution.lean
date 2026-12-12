@@ -44,7 +44,8 @@ theorem two_points (x y p q t u : ℕ) (hne : t ≠ u)
       apply hne
       exact_mod_cast (sub_eq_zero.mp h)
     · exact_mod_cast (sub_eq_zero.mp h)
-  exact ⟨by omega, hpq⟩
+  subst q
+  exact ⟨Nat.add_right_cancel ht, rfl⟩
 
 /-- A finite indexed family is dissociated when its subset-sum map is injective. -/
 def IndexedDissociated (a b : ι → ℕ) (t : ℕ) : Prop :=
