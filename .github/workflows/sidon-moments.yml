@@ -46,6 +46,8 @@ jobs:
           assert not re.search(r"\b(sorry|admit|axiom|native_decide|unsafe)\b", stripped), "proof escape"
           log = pathlib.Path("verification.log").read_text()
           records = re.findall(r"'([^']+)' depends on axioms:\s*\[([^\]]*)\]", log, re.S)
+          empty = re.findall(r"'([^']+)' does not depend on any axioms", log)
+          records.extend((name, "") for name in empty)
           assert len(records) == 8, records
           allowed = {"propext", "Classical.choice", "Quot.sound"}
           for name, raw in records:

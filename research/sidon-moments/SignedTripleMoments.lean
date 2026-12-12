@@ -45,6 +45,10 @@ theorem expect_mul_left (D : List (ℚ × ℚ)) (c : ℚ) (f : ℚ → ℚ) :
   | nil => simp [expect]
   | cons a D ih => simp only [expect, ih]; ring
 
+theorem expect_linear (D : List (ℚ × ℚ)) (c : ℚ) :
+    expect D (fun x => c * x) = c * expect D (fun x => x) :=
+  expect_mul_left D c (fun x => x)
+
 theorem expect_mul_right (D : List (ℚ × ℚ)) (c : ℚ) (f : ℚ → ℚ) :
     expect D (fun x => f x * c) = expect D f * c := by
   induction D with
@@ -126,9 +130,8 @@ theorem centered_signedTriple_moment2 (D : List (ℚ × ℚ))
       intro z
       ring
     _ = _ := by
-      simp only [expect_sub, expect_add, expect_mul_left, expect_mul_right,
-        expect_const_of_mass D hmass, hcenter, zero_mul, mul_zero, mul_one, one_mul,
-        add_zero, zero_add, sub_zero, zero_sub, moment2]
+      simp [expect_sub, expect_add, expect_linear,
+        expect_const_of_mass D hmass, hcenter, moment2]
       ring
 
 theorem centered_signedTriple_moment4 (D : List (ℚ × ℚ))
@@ -154,9 +157,8 @@ theorem centered_signedTriple_moment4 (D : List (ℚ × ℚ))
       intro z
       ring
     _ = _ := by
-      simp only [expect_add, expect_sub, expect_mul_left, expect_mul_right,
-        expect_const_of_mass D hmass, hcenter, zero_mul, mul_zero, mul_one, one_mul,
-        add_zero, zero_add, sub_zero, zero_sub, moment2, moment4]
+      simp [expect_add, expect_sub, expect_mul_left, expect_mul_right, expect_linear,
+        expect_const_of_mass D hmass, hcenter, moment2, moment4]
       ring
 
 /-- Unconditional finite kurtosis bound for a centered signed triple. -/
