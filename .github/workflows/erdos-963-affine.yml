@@ -1,0 +1,51 @@
+name: Verify affine dissociation free variant
+on:
+  pull_request:
+    paths: ['erdos-963-affine/**', '.github/workflows/erdos-963-affine.yml']
+  push:
+    branches: [main]
+    paths: ['erdos-963-affine/**', '.github/workflows/erdos-963-affine.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: erdos-963-affine
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Record tested commit
+        run: git rev-parse HEAD
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          lake-package-directory: erdos-963-affine
+          build: false
+      - run: python3 replay.py
+      - run: lake exe cache get
+      - name: Kernel replay and axiom audit
+        run: |
+          set -euo pipefail
+          lake env lean -DwarningAsError=true Solution.lean | tee audit.log
+          ! grep -nE '\b(sorry|admit|native_decide|axiom)\b' Solution.lean
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          log = Path('audit.log').read_text()
+          for short in ["encode_eq","radix_eq_iff","two_points","sum_le_total","safe_iff","collision_two_points","permanent_collision","boundary_falsifier","balanced_falsifier","perturbation_pair","positive_perturbation"]:
+              key = "'Erdos963Affine." + short + "'"
+              m = re.search(re.escape(key) + r" depends on axioms: \[([^\]]*)\]", log)
+              if m:
+                  axioms = {a.strip() for a in m.group(1).split(',') if a.strip()}
+              elif key + " does not depend on any axioms" in log:
+                  axioms = set()
+              else:
+                  raise SystemExit("missing " + key)
+              assert axioms <= {"propext", "Classical.choice", "Quot.sound"}, (key, axioms)
+              print(key, sorted(axioms))
+          PY
