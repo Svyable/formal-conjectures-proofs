@@ -39,3 +39,8 @@ CI records the source and dependency revisions and checks all seven named
 transitive axiom reports against propext, Classical.choice, and Quot.sound.
 Source contains no sorry, admit, custom axioms, native_decide, or unsafe.
 Original code with AI assistance, Apache-2.0 under the repository license.
+
+Primary prior art: I. Z. Ruzsa, *A Small Maximal Sidon Set*, The Ramanujan
+Journal 2 (1998), 55–58, DOI https://doi.org/10.1023/A:1009757824153.
+The two blocker equations appear explicitly on page56. This development is
+an original formal proof of that classical criterion, not a novelty claim.

@@ -40,9 +40,9 @@ theorem adjoin_strongSidon_of_no_blocker (A : ℤ → Prop) (x : ℤ)
       exact ha
     · exact hm ⟨a, b, ha, hb, hab, he⟩
   intro a b c d ha hb hc hd he
-  rcases ha with rfl | ha <;> rcases hb with rfl | hb <;>
-    rcases hc with rfl | hc <;> rcases hd with rfl | hd
-  · exact Or.inl ⟨rfl, rfl⟩
+  rcases ha with haeq | ha <;> rcases hb with hbeq | hb <;>
+    rcases hc with hceq | hc <;> rcases hd with hdeq | hd
+  · exact Or.inl ⟨by omega, by omega⟩
   · exfalso
     apply hx
     have hdx : d = x := by omega
@@ -56,15 +56,15 @@ theorem adjoin_strongSidon_of_no_blocker (A : ℤ → Prop) (x : ℤ)
     apply hx
     have hbx : b = x := by omega
     simpa [hbx] using hb
-  · exact Or.inl ⟨rfl, by omega⟩
-  · exact Or.inr ⟨rfl, by omega⟩
+  · exact Or.inl ⟨by omega, by omega⟩
+  · exact Or.inr ⟨by omega, by omega⟩
   · exact False.elim (hno3 c d b hc hd hb (by omega))
   · exfalso
     apply hx
     have hax : a = x := by omega
     simpa [hax] using ha
-  · exact Or.inr ⟨by omega, rfl⟩
-  · exact Or.inl ⟨by omega, rfl⟩
+  · exact Or.inr ⟨by omega, by omega⟩
+  · exact Or.inl ⟨by omega, by omega⟩
   · exact False.elim (hno3 c d a hc hd ha (by omega))
   · exact False.elim (hno2 a b ha hb (by omega))
   · exact False.elim (hno3 a b d ha hb hd (by omega))
