@@ -1,0 +1,44 @@
+name: Erdos 865 variants
+on:
+  push:
+    paths:
+      - 'erdos-865-variants/**'
+      - '.github/workflows/erdos865-variants.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: erdos865-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      LEAN_NUM_THREADS: '2'
+    defaults:
+      run:
+        working-directory: erdos-865-variants
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+      - name: Record exact tested commit
+        run: git rev-parse HEAD
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
+        with:
+          lake-package-directory: erdos-865-variants
+          auto-config: 'false'
+          build: 'true'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'true'
+      - name: Audit 20 declarations
+        run: python3 audit.py
+      - name: Exact finite controls
+        run: python3 check.py
+      - name: Controls with Python optimization
+        run: python3 -O check.py
