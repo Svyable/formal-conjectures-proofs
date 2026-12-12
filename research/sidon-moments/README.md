@@ -31,9 +31,13 @@ the normalized signed-triple distribution close to uniform, whose fourth
 standardized moment is 9/5, below 7/3. Priority for the application is not
 asserted.
 
-The missing formal bridge must prove the actual interval covering law,
-keep midpoint blockers, control diagonal ordered triples, and derive the
-quantitative moment approximations for the same finite set. A theorem
+The companion [blocker project](../sidon-blockers/README.md) now proves the
+actual coverage law from inclusion-maximality, retaining midpoint blockers.
+The two checked components are indexed in the [combined status](../sidon/README.md).
+The remaining finite counting wall is D = sum over t=1,...,N of max(2-c_t,0)
+<= 2m(m-1), where c_t counts actual ordered triples from a maximal strong
+Sidon set of cardinality m >= 2. This estimate and the quantitative moment
+approximation for that same finite set are still unproved in Lean. A theorem
 accepting those approximations as hypotheses does not certify them.
 
 The stronger Fourier route and the proposed constant (200/99)^(1/3)

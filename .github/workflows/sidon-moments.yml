@@ -5,10 +5,12 @@ on:
       - "research/156-signed-triple-moments-*"
     paths:
       - "research/sidon-moments/**"
+      - "research/sidon/README.md"
       - ".github/workflows/sidon-moments.yml"
   pull_request:
     paths:
       - "research/sidon-moments/**"
+      - "research/sidon/README.md"
       - ".github/workflows/sidon-moments.yml"
 permissions:
   contents: read
