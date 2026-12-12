@@ -1,0 +1,153 @@
+name: Independent Erdős 460 exact-source replay
+on:
+  push:
+    branches:
+      - "audit/460-independent-*"
+    paths:
+      - ".github/workflows/erdos-460-independent-replay.yml"
+      - "research/erdos-460-replay/**"
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TARGET_SHA: c8189d304f267e7622ed9ca3dac3957d5a4b5f1e
+jobs:
+  core-436:
+    name: Core 4.36 and exact rational controls
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ELAN_TOOLCHAIN: leanprover/lean4:v4.36.0
+    steps:
+      - name: Check out exact external source
+        uses: actions/checkout@v4
+        with:
+          repository: Svyable/erdos-460
+          ref: ${{ env.TARGET_SHA }}
+          path: target
+          persist-credentials: false
+      - name: Verify target identity
+        working-directory: target
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD | tee replay-target-sha.log
+          test "$(git rev-parse HEAD)" = "$TARGET_SHA"
+          printf '%s\n' "verifier_sha=$GITHUB_SHA" "target_sha=$TARGET_SHA" | tee replay-provenance.log
+      - name: Install official elan
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Record core toolchain and source hashes
+        working-directory: target/research/empirical-transfer
+        run: |
+          set -euo pipefail
+          lean --version | tee core-version.log
+          sha256sum *.lean *.py | tee core-source-hashes.log
+      - name: Compile and audit rational kernel
+        id: rational_kernel
+        if: always()
+        working-directory: target/research/empirical-transfer
+        env:
+          LEAN_PATH: .
+        run: |
+          set -euo pipefail
+          lean -DwarningAsError=true -o SignedKernelRat.olean SignedKernelRat.lean | tee kernel-axioms.log
+          python3 audit_core.py SignedKernelRat.lean kernel-axioms.log | tee kernel-audit.log
+          python3 -O audit_core.py SignedKernelRat.lean kernel-axioms.log | tee kernel-audit-optimized.log
+      - name: Compile and audit empirical transfer
+        id: empirical_transfer
+        if: always()
+        working-directory: target/research/empirical-transfer
+        env:
+          LEAN_PATH: .
+        run: |
+          set -euo pipefail
+          lean -DwarningAsError=true -o EmpiricalMomentTransfer.olean EmpiricalMomentTransfer.lean | tee transfer-axioms.log
+          python3 check.py transfer-axioms.log | tee transfer-audit.log
+          python3 -O check.py transfer-axioms.log | tee transfer-audit-optimized.log
+      - name: Compile and audit kernel row adapter
+        if: always() && steps.rational_kernel.outcome == 'success' && steps.empirical_transfer.outcome == 'success'
+        working-directory: target/research/empirical-transfer
+        env:
+          LEAN_PATH: .
+        run: |
+          set -euo pipefail
+          lean -DwarningAsError=true KernelRowTransfer.lean | tee adapter-axioms.log
+          python3 audit_kernel_rows.py adapter-axioms.log | tee adapter-audit.log
+          python3 -O audit_kernel_rows.py adapter-axioms.log | tee adapter-audit-optimized.log
+      - name: Replay exact signed variance controls
+        if: always()
+        working-directory: target
+        run: |
+          set -euo pipefail
+          python3 research/signed-variance/replay.py | tee signed-variance-replay.log
+      - name: Replay controls with Python optimization
+        if: always()
+        working-directory: target
+        run: |
+          set -euo pipefail
+          python3 -O research/signed-variance/replay.py | tee signed-variance-replay-optimized.log
+      - name: Upload core exact-source evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: erdos-460-core-exact-source-evidence
+          path: |
+            target/replay-target-sha.log
+            target/replay-provenance.log
+            target/research/empirical-transfer/*.log
+            target/signed-variance-replay*.log
+  real-kernel-433:
+    name: Real kernel 4.33 and pinned Mathlib
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ELAN_TOOLCHAIN: leanprover/lean4:v4.33.0
+    steps:
+      - name: Check out exact external source
+        uses: actions/checkout@v4
+        with:
+          repository: Svyable/erdos-460
+          ref: ${{ env.TARGET_SHA }}
+          path: target
+          persist-credentials: false
+      - name: Verify target identity
+        working-directory: target
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD | tee replay-target-sha.log
+          test "$(git rev-parse HEAD)" = "$TARGET_SHA"
+          printf '%s\n' "verifier_sha=$GITHUB_SHA" "target_sha=$TARGET_SHA" | tee replay-provenance.log
+      - name: Install official elan
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Resolve exact real-kernel dependencies
+        working-directory: target/research/signed-kernel
+        run: |
+          set -euo pipefail
+          lean --version | tee real-version.log
+          lake update
+          lake exe cache get
+          git -C .lake/packages/mathlib rev-parse HEAD | tee mathlib-revision.log
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = db584cd6d46c92f209a44c0f1c829460d327499d
+          sha256sum SignedKernel.lean audit.py lake-manifest.json | tee real-source-hashes.log
+      - name: Kernel check and real axiom audit
+        working-directory: target/research/signed-kernel
+        run: |
+          set -euo pipefail
+          lake env lean -DwarningAsError=true SignedKernel.lean | tee axioms.log
+          python3 audit.py | tee real-audit.log
+          python3 -O audit.py | tee real-audit-optimized.log
+      - name: Upload real exact-source evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: erdos-460-real-exact-source-evidence
+          path: |
+            target/replay-target-sha.log
+            target/replay-provenance.log
+            target/research/signed-kernel/*.log
+            target/research/signed-kernel/lake-manifest.json
