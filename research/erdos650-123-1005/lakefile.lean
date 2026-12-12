@@ -12,6 +12,7 @@ lean_lib Base
 lean_lib Full650
 lean_lib Exact650
 lean_lib Snug
+lean_lib Upper1005
 
 @[default_target]
 lean_lib Audit
