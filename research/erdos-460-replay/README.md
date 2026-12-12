@@ -1,7 +1,7 @@
 # Independent replay of an exact Erdős #460 source revision
 
 Target repository: https://github.com/Svyable/erdos-460
-Target source: 1270bccbfe2eef196e2394a66a3079c8c8bcd814
+Target source: 00dcc07455baab078f5671eaeb64fffe49c28c2c
 
 This isolated audit branch checks out that exact external commit and verifies
 its Git revision before replay. The target source is not edited here.

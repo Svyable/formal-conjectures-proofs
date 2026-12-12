@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 env:
-  TARGET_SHA: 1270bccbfe2eef196e2394a66a3079c8c8bcd814
+  TARGET_SHA: 00dcc07455baab078f5671eaeb64fffe49c28c2c
 jobs:
   core-436:
     name: Core 4.36 and exact rational controls
