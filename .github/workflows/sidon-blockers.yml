@@ -1,0 +1,65 @@
+name: Sidon blocker classification audit
+on:
+  push:
+    branches:
+      - "research/156-sidon-blockers-*"
+    paths:
+      - "research/sidon-blockers/**"
+      - ".github/workflows/sidon-blockers.yml"
+  pull_request:
+    paths:
+      - "research/sidon-blockers/**"
+      - ".github/workflows/sidon-blockers.yml"
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: research/sidon-blockers
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Resolve pinned dependencies
+        run: |
+          git rev-parse HEAD
+          lean --version
+          lake update
+          lake exe cache get
+          git -C .lake/packages/mathlib rev-parse HEAD
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = db584cd6d46c92f209a44c0f1c829460d327499d
+      - name: Kernel check and axiom audit
+        run: |
+          set -o pipefail
+          lake build SidonBlockers
+          lake env lean -DwarningAsError=true SidonBlockers.lean | tee verification.log
+          python3 - <<'PY'
+          import pathlib, re
+          source = pathlib.Path("SidonBlockers.lean").read_text()
+          stripped = re.sub(r"/-.*?-/", "", source, flags=re.S)
+          stripped = re.sub(r"--[^\n]*", "", stripped)
+          assert not re.search(r"\b(sorry|admit|axiom|native_decide|unsafe)\b", stripped), "proof escape"
+          log = pathlib.Path("verification.log").read_text()
+          records = re.findall(r"'([^']+)' depends on axioms:\s*\[([^\]]*)\]", log, re.S)
+          empty = re.findall(r"'([^']+)' does not depend on any axioms", log)
+          records.extend((name, "") for name in empty)
+          assert len(records) == 7, records
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for name, raw in records:
+              used = {x.strip() for x in raw.split(",") if x.strip()}
+              assert used <= allowed, (name, used - allowed)
+          print("PASS: seven theorem axiom audits; no proof escapes")
+          PY
+      - name: Upload exact-commit evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sidon-blockers-evidence
+          path: |
+            research/sidon-blockers/verification.log
+            research/sidon-blockers/lake-manifest.json
