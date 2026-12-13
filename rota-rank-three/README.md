@@ -129,7 +129,10 @@ For [Palomar](https://submit.palomar-registry.org/), select repository
 `Svyable/formal-conjectures-proofs`, the tested full commit SHA, project
 `rota-rank-three`, comparator `rota-rank-three/comparator.json` and
 metadata `rota-rank-three/formalization.yaml`. The licence is at repository
-root. These local checks do not constitute registration.
+root. Internal pull requests additionally call Palomar's full reusable
+workflow against the head SHA with candidate maintainer settings. This
+advisory run has no registry credentials. The responsible maintainer
+must confirm the metadata and authorization before submission.
 
 The comparison with Formal Conjectures concerns the source declaration,
 not binary compatibility between toolchains. This project pins Lean 4.36.0.
