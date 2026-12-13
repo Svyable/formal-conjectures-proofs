@@ -60,4 +60,15 @@ theorem rota_basis_conjecture.variants.rank_three_two_partitions {α : Type*} (M
       ∀ i j, C i ≠ D j := by
   sorry
 
+/-- Sharpness on nine points. Some input admits no three resolutions
+whose families of transversal bases are pairwise disjoint. -/
+theorem rota_basis_conjecture.variants.rank_three_sharp :
+    ∃ (M : Matroid (Fin 3 × Fin 3)) (B : Fin 3 → Set (Fin 3 × Fin 3)),
+      M.eRank = 3 ∧ (∀ i, M.IsBase (B i)) ∧ Pairwise (Disjoint on B) ∧
+      ∀ F : Fin 3 → Fin 3 → Set (Fin 3 × Fin 3),
+        (∀ r, (∀ i, M.IsBase (F r i)) ∧ Pairwise (Disjoint on F r) ∧
+          ∀ i j, (F r i ∩ B j).ncard = 1) →
+        ∃ r s, r ≠ s ∧ ∃ i j, F r i = F s j := by
+  sorry
+
 end RotaBasisConjecture

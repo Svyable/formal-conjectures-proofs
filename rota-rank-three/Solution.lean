@@ -19,6 +19,8 @@ public import Mathlib.Combinatorics.Matroid.Rank.ENat
 public import Mathlib.Tactic.Choose
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Combinatorics.Matroid.IndepAxioms
+public import Mathlib.Combinatorics.Matroid.Constructions
+public import Mathlib.Combinatorics.Matroid.Map
 public import RotaGrid
 
 /-!
@@ -184,5 +186,105 @@ theorem rota_basis_conjecture.variants.vector_space_rank_le_three {K V : Type*}
   have inj : Injective f := fun _ _ e => congrArg Prod.fst e
   have base : P (Set.range f) := bases j
   exact (linearIndepOn_range_iff inj v).mp base.1
+
+/-- Two permutations of three points agreeing at zero and one agree everywhere. -/
+private theorem permExt {f g : Fin 3 → Fin 3} (hf : Injective f) (hg : Injective g)
+    (e₀ : f 0 = g 0) (e₁ : f 1 = g 1) : f = g := by
+  have unique : ∀ a b c d : Fin 3, a ≠ b → c ≠ a → c ≠ b → d ≠ a → d ≠ b → c = d := by
+    decide
+  funext i
+  fin_cases i
+  · exact e₀
+  · exact e₁
+  · apply unique (f 0) (f 1)
+    · exact hf.ne (by decide)
+    · exact hf.ne (by decide)
+    · exact hf.ne (by decide)
+    · rw [e₀]
+      exact hg.ne (by decide)
+    · rw [e₁]
+      exact hg.ne (by decide)
+
+/-- Sharpness on nine points. Some input admits no three resolutions
+whose families of transversal bases are pairwise disjoint. -/
+theorem rota_basis_conjecture.variants.rank_three_sharp :
+    ∃ (M : Matroid (Fin 3 × Fin 3)) (B : Fin 3 → Set (Fin 3 × Fin 3)),
+      M.eRank = 3 ∧ (∀ i, M.IsBase (B i)) ∧ Pairwise (Disjoint on B) ∧
+      ∀ F : Fin 3 → Fin 3 → Set (Fin 3 × Fin 3),
+        (∀ r, (∀ i, M.IsBase (F r i)) ∧ Pairwise (Disjoint on F r) ∧
+          ∀ i j, (F r i ∩ B j).ncard = 1) →
+        ∃ r s, r ≠ s ∧ ∃ i j, F r i = F s j := by
+  let N := Matroid.freeOn (Set.univ : Set (Fin 3))
+  let p : Fin 3 × Fin 3 → Fin 3 := Prod.fst
+  let M := N.comapOn Set.univ p
+  let B (i : Fin 3) : Set (Fin 3 × Fin 3) := {x | x.2 = i}
+  have surj : Set.SurjOn p Set.univ N.E := fun x _ => ⟨(x,0), Set.mem_univ _, rfl⟩
+  have characterization (T : Set (Fin 3 × Fin 3)) :
+      M.IsBase T ↔ p '' T = Set.univ ∧ Set.InjOn p T := by
+    unfold M
+    rw [Matroid.comapOn_isBase_iff_of_surjOn surj]
+    simp [N]
+  have base (i : Fin 3) : M.IsBase (B i) := by
+    apply (characterization _).mpr
+    constructor
+    · exact Set.eq_univ_of_forall fun x => ⟨(x,i), rfl, rfl⟩
+    · intro x hx y hy eq
+      exact Prod.ext eq ((show x.2 = i from hx).trans (show y.2 = i from hy).symm)
+  have dis : Pairwise (Disjoint on B) := by
+    intro i j ne
+    exact Set.disjoint_left.mpr fun x hi hj =>
+      ne ((show x.2 = i from hi).symm.trans (show x.2 = j from hj))
+  refine ⟨M, B, ?_, base, dis, ?_⟩
+  · have h := (characterization _).mp (base 0)
+    rw [← (base 0).encard_eq_eRank, ← h.2.encard_image, h.1]
+    simp
+  intro F hF
+  -- Each block is the graph of a function on the three parallel classes.
+  have graph (r i : Fin 3) :
+      ∃ f : Fin 3 → Fin 3, F r i = Set.range fun x => (x, f x) := by
+    obtain ⟨onto, inj⟩ := (characterization _).mp ((hF r).1 i)
+    have pick (x : Fin 3) : ∃ y : Fin 3, (x,y) ∈ F r i := by
+      have hx : x ∈ p '' F r i := by rw [onto]; exact Set.mem_univ _
+      obtain ⟨⟨a,b⟩, hab, e⟩ := hx
+      change a = x at e
+      subst a
+      exact ⟨b,hab⟩
+    choose f mem using pick
+    refine ⟨f, Set.ext fun z => ?_⟩
+    constructor
+    · intro hz
+      exact ⟨z.1, inj (mem z.1) hz rfl⟩
+    · rintro ⟨x,rfl⟩
+      exact mem x
+  choose f blocks using graph
+  have mem (r i x : Fin 3) : (x, f r i x) ∈ F r i := by
+    rw [blocks]
+    exact ⟨x,rfl⟩
+  have perm (r i : Fin 3) : Injective (f r i) := by
+    intro a b eq
+    obtain ⟨z,hz⟩ := Set.ncard_eq_one.mp ((hF r).2.2 i (f r i a))
+    have u : (a, f r i a) ∈ F r i ∩ B (f r i a) := ⟨mem _ _ _, rfl⟩
+    have v : (b, f r i b) ∈ F r i ∩ B (f r i a) := ⟨mem _ _ _, eq.symm⟩
+    rw [hz, Set.mem_singleton_iff] at u v
+    exact congrArg Prod.fst (u.trans v.symm)
+  -- Select the block containing (0,0) in each resolution.
+  have covers (r : Fin 3) : ∃ i, f r i 0 = 0 := by
+    have inj : Injective fun i => f r i 0 := by
+      intro i j eq
+      by_contra ne
+      exact Set.disjoint_left.mp ((hF r).2.1 ne) (mem r i 0) (by rw [eq]; exact mem r j 0)
+    exact (Finite.injective_iff_bijective.mp inj).2 0
+  choose k zero using covers
+  have repeatValue : ∃ r s, r ≠ s ∧ f r (k r) 1 = f s (k s) 1 := by
+    by_contra no
+    have inj : Injective fun r => f r (k r) 1 := by
+      intro r s e
+      by_contra ne
+      exact no ⟨r,s,ne,e⟩
+    obtain ⟨r, h⟩ := (Finite.injective_iff_bijective.mp inj).2 0
+    exact (perm r (k r)).ne (by decide : (1 : Fin 3) ≠ 0) (h.trans (zero r).symm)
+  obtain ⟨r,s,ne,e⟩ := repeatValue
+  refine ⟨r,s,ne,k r,k s,?_⟩
+  rw [blocks, blocks, permExt (perm r (k r)) (perm s (k s)) ((zero r).trans (zero s).symm) e]
 
 end RotaBasisConjecture

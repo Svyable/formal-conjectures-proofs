@@ -26,6 +26,6 @@ PY
 for mod in RotaRules RotaCertificate RotaDouble RotaGrid Solution; do
   lake env leanchecker "$mod"
 done
-lake env leanexport RotaRules RotaCertificate RotaDouble RotaGrid Solution -- RotaBasisConjecture.rota_basis_conjecture.variants.rank_le_three RotaBasisConjecture.rota_basis_conjecture.variants.vector_space_rank_le_three RotaBasisConjecture.rota_basis_conjecture.variants.rank_three_two_partitions > proof.jsonl
+lake env leanexport RotaRules RotaCertificate RotaDouble RotaGrid Solution -- RotaBasisConjecture.rota_basis_conjecture.variants.rank_le_three RotaBasisConjecture.rota_basis_conjecture.variants.vector_space_rank_le_three RotaBasisConjecture.rota_basis_conjecture.variants.rank_three_two_partitions RotaBasisConjecture.rota_basis_conjecture.variants.rank_three_sharp > proof.jsonl
 lake env leanchecker --from-export proof.jsonl
 lake env lean4lean --import proof.jsonl
