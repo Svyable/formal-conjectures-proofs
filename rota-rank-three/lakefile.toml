@@ -1,6 +1,6 @@
 name = "RotaRankThree"
 version = "0.1.0"
-defaultTargets = ["RotaCertificate"]
+defaultTargets = ["RotaGrid"]
 
 [leanOptions]
 autoImplicit = false
@@ -16,3 +16,6 @@ name = "RotaRules"
 
 [[lean_lib]]
 name = "RotaCertificate"
+
+[[lean_lib]]
+name = "RotaGrid"
