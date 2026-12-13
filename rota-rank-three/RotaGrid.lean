@@ -4,6 +4,7 @@ public import Mathlib.Combinatorics.Matroid.Basic
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.Tauto
 public import RotaCertificate
+public import RotaDouble
 
 /-!
 # From matroid basis exchange to transversal columns
@@ -204,5 +205,40 @@ theorem Grid.layout {A : Fin n → Fin n → α} (h : Grid M A) (hn : n ≤ 3) :
     exact h.row j
   · exact h.two
   · exact h.three
+
+/-- Two layouts can be chosen so no column of one selects the same three
+positions as any column of the other. This conclusion concerns the pair
+chosen jointly. Neither layout is prescribed. -/
+theorem Grid.separated {A : I → I → α} (h : Grid M A) :
+    ∃ σ τ : I → Equiv.Perm I,
+      (∀ j, M.IsBase (Set.range fun i => A i (σ i j))) ∧
+      (∀ j, M.IsBase (Set.range fun i => A i (τ i j))) ∧
+      ∀ j k, ¬ ∀ i, σ i j = τ i k := by
+  obtain ⟨ρ, base⟩ := h.three
+  let D := fun i j => A i (ρ i j)
+  have hD : Grid M D := h.reorder _
+  have cols (j : I) : M.IsBase {D 0 j, D 1 j, D 2 j} := by
+    rw [← range3 (fun i => D i j)]
+    exact base j
+  let P := table M (pack D)
+  by_contra no
+  apply double P hD.rules (cols 0) (cols 1) (cols 2)
+  intro a b c d sep u v w x y z
+  apply no
+  refine ⟨fun i => (π 0 a b i).trans (ρ i), fun i => (π 0 c d i).trans (ρ i),
+    fun j => (col_iff M D 0 a b j).mp ?_, fun j => (col_iff M D 0 c d j).mp ?_, ?_⟩
+  · fin_cases j
+    · exact u
+    · exact v
+    · exact w
+  · fin_cases j
+    · exact x
+    · exact y
+    · exact z
+  · intro j k he
+    have e (i : I) : π 0 a b i j = π 0 c d i k := (ρ i).injective (he i)
+    have jk : j = k := perm_inj 0 j k (e 0)
+    subst k
+    exact sep j (e 1) (e 2)
 
 end RotaThree

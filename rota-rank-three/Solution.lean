@@ -47,12 +47,9 @@ private theorem enumerateBase {α : Type*} {n : ℕ} {s : Set α} (h : s.encard 
   · intro ha
     exact ⟨e ⟨a,ha⟩, by simp⟩
 
-/-- Rota's basis conjecture holds for arbitrary matroids of rank at most three. -/
-theorem rota_basis_conjecture.variants.rank_le_three {α : Type*} (M : Matroid α) (n : ℕ)
-    (hn : n ≤ 3) (hr : M.eRank = n) (B : Fin n → Set α) (hB : ∀ i, M.IsBase (B i))
-    (hdisj : Pairwise (Disjoint on B)) :
-    ∃ C : Fin n → Set α, (∀ i, M.IsBase (C i)) ∧ Pairwise (Disjoint on C) ∧
-      ∀ i j, (C i ∩ B j).ncard = 1 := by
+private theorem enumerateRows {α : Type*} {M : Matroid α} {n : ℕ} (hr : M.eRank = n)
+    {B : Fin n → Set α} (hB : ∀ i, M.IsBase (B i)) (hdisj : Pairwise (Disjoint on B)) :
+    ∃ A : Fin n → Fin n → α, RotaThree.Grid M A ∧ ∀ i j, A i j ∈ B i := by
   choose A inj rows using fun i => enumerateBase ((hB i).encard_eq_eRank.trans hr)
   have mem (i j : Fin n) : A i j ∈ B i := by
     rw [← rows i]
@@ -68,8 +65,20 @@ theorem rota_basis_conjecture.variants.rank_le_three {α : Type*} (M : Matroid �
     · intro i
       rw [rows i]
       exact hB i
-  obtain ⟨σ, hσ⟩ := grid.layout hn
-  refine ⟨fun j => Set.range (fun i => A i (σ i j)), hσ, ?_, ?_⟩
+  exact ⟨A, grid, mem⟩
+
+private def columns {α : Type*} {n : ℕ} (A : Fin n → Fin n → α)
+    (σ : Fin n → Equiv.Perm (Fin n)) (j : Fin n) : Set α :=
+  Set.range fun i => A i (σ i j)
+
+private theorem assemble {α : Type*} {M : Matroid α} {n : ℕ}
+    {A : Fin n → Fin n → α} {B : Fin n → Set α} (grid : RotaThree.Grid M A)
+    (mem : ∀ i j, A i j ∈ B i) (hdisj : Pairwise (Disjoint on B))
+    (σ : Fin n → Equiv.Perm (Fin n)) (hσ : ∀ j, M.IsBase (columns A σ j)) :
+    (∀ j, M.IsBase (columns A σ j)) ∧ Pairwise (Disjoint on columns A σ) ∧
+      ∀ j i, (columns A σ j ∩ B i).ncard = 1 := by
+  unfold columns at *
+  refine ⟨hσ, ?_, ?_⟩
   · intro j k ne
     apply Set.disjoint_left.mpr
     rintro x ⟨i,rfl⟩ ⟨l,eq⟩
@@ -89,6 +98,37 @@ theorem rota_basis_conjecture.variants.rank_le_three {α : Type*} (M : Matroid �
       · rintro rfl
         exact ⟨⟨i,rfl⟩, mem i _⟩
     rw [hit, Set.ncard_singleton]
+
+/-- Rota's basis conjecture holds for arbitrary matroids of rank at most three. -/
+theorem rota_basis_conjecture.variants.rank_le_three {α : Type*} (M : Matroid α) (n : ℕ)
+    (hn : n ≤ 3) (hr : M.eRank = n) (B : Fin n → Set α) (hB : ∀ i, M.IsBase (B i))
+    (hdisj : Pairwise (Disjoint on B)) :
+    ∃ C : Fin n → Set α, (∀ i, M.IsBase (C i)) ∧ Pairwise (Disjoint on C) ∧
+      ∀ i j, (C i ∩ B j).ncard = 1 := by
+  obtain ⟨A, grid, mem⟩ := enumerateRows hr hB hdisj
+  obtain ⟨σ, hσ⟩ := grid.layout hn
+  exact ⟨columns A σ, assemble grid mem hdisj σ hσ⟩
+
+/-- There are two partitions of the input bases into transversal bases
+with no common block. A permutation of the three blocks cannot witness this. -/
+theorem rota_basis_conjecture.variants.rank_three_two_partitions {α : Type*} (M : Matroid α)
+    (hr : M.eRank = 3) (B : Fin 3 → Set α) (hB : ∀ i, M.IsBase (B i))
+    (hdisj : Pairwise (Disjoint on B)) :
+    ∃ C D : Fin 3 → Set α,
+      ((∀ i, M.IsBase (C i)) ∧ Pairwise (Disjoint on C) ∧ ∀ i j, (C i ∩ B j).ncard = 1) ∧
+      ((∀ i, M.IsBase (D i)) ∧ Pairwise (Disjoint on D) ∧ ∀ i j, (D i ∩ B j).ncard = 1) ∧
+      ∀ i j, C i ≠ D j := by
+  obtain ⟨A, grid, mem⟩ := enumerateRows (n := 3) (by simpa using hr) hB hdisj
+  obtain ⟨σ, τ, hσ, hτ, sep⟩ := grid.separated
+  refine ⟨columns A σ, columns A τ, assemble grid mem hdisj σ hσ, assemble grid mem hdisj τ hτ, ?_⟩
+  intro j k eq
+  apply sep j k
+  intro i
+  have hx : A i (σ i j) ∈ columns A τ k := eq ▸ (show A i (σ i j) ∈ columns A σ j from ⟨i, rfl⟩)
+  obtain ⟨l, hl⟩ := hx
+  have el : i = l := (grid.one hl.symm).1
+  subst l
+  exact (grid.one hl.symm).2
 
 /-- Positions carry the vectors. Exchange on positions still works if two
 different positions carry the same vector. -/

@@ -49,4 +49,15 @@ theorem rota_basis_conjecture.variants.vector_space_rank_le_three {K V : Type*}
     ∃ σ : Fin n → Equiv.Perm (Fin n), ∀ j, LinearIndependent K fun i ↦ B i (σ i j) := by
   sorry
 
+/-- There are two partitions of the input bases into transversal bases
+with no common block. A permutation of the three blocks cannot witness this. -/
+theorem rota_basis_conjecture.variants.rank_three_two_partitions {α : Type*} (M : Matroid α)
+    (hr : M.eRank = 3) (B : Fin 3 → Set α) (hB : ∀ i, M.IsBase (B i))
+    (hdisj : Pairwise (Disjoint on B)) :
+    ∃ C D : Fin 3 → Set α,
+      ((∀ i, M.IsBase (C i)) ∧ Pairwise (Disjoint on C) ∧ ∀ i j, (C i ∩ B j).ncard = 1) ∧
+      ((∀ i, M.IsBase (D i)) ∧ Pairwise (Disjoint on D) ∧ ∀ i j, (D i ∩ B j).ncard = 1) ∧
+      ∀ i j, C i ≠ D j := by
+  sorry
+
 end RotaBasisConjecture

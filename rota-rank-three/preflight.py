@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parent
 # FormalConjectures/Wikipedia/RotaBasisConjecture.lean, 'theorem' through ':= by'.
 DIGEST = "92baf2dd34395818b08e7ba9f5c9bd1a973aab58c2aedb345010c19ca24e901a"
 NAME = "RotaBasisConjecture.rota_basis_conjecture.variants.rank_le_three"
+DOUBLE = "RotaBasisConjecture.rota_basis_conjecture.variants.rank_three_two_partitions"
 VECTOR = "RotaBasisConjecture.rota_basis_conjecture.variants.vector_space_rank_le_three"
 
 
@@ -38,7 +39,7 @@ for path in ROOT.parent.rglob('*.lean'):
             raise SystemExit(f'{path} contains {bad.group()}')
 
 cfg = json.loads((ROOT / 'comparator.json').read_text())
-if cfg['theorem_names'] != [NAME, VECTOR]:
+if cfg['theorem_names'] != [NAME, VECTOR, DOUBLE]:
     raise SystemExit('unexpected comparator targets')
 challenge = (ROOT / 'Challenge.lean').read_text()
 solution = (ROOT / 'Solution.lean').read_text()
@@ -47,8 +48,9 @@ for body in (challenge, solution):
         raise SystemExit('wrong namespace')
     if hashlib.sha256(declaration(body, NAME).encode()).hexdigest() != DIGEST:
         raise SystemExit('matroid declaration differs from the pinned FC source')
-    if declaration(body, VECTOR) != declaration(challenge, VECTOR):
-        raise SystemExit('vector declarations differ')
+    for target in (VECTOR, DOUBLE):
+        if declaration(body, target) != declaration(challenge, target):
+            raise SystemExit(f'{target} declarations differ')
 if len(sys.argv) == 2:
     upstream = Path(sys.argv[1]).read_text()
     if declaration(upstream, NAME) != declaration(challenge, NAME):
