@@ -1,0 +1,111 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Two transversal partitions with no common basis in rank three"
+  description: >-
+    Given three disjoint bases of any rank-three matroid, their union can be
+    partitioned in two ways into transversal bases such that no block of one
+    partition is a block of the other. Two is best possible, as shown by a
+    nine-element matroid with three parallel classes. We also prove the
+    Formal Conjectures statement of Rota's basis conjecture for ranks zero
+    through three and its row-permutation version for vector spaces over
+    division rings in the same dimensions. The proof reduces the rank-three
+    case to finite consequences of basis exchange, each checked in Lean.
+  authors: ["Sven Hardy Benson"]
+  responsible_maintainers: ["Sven Hardy Benson"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05B35", "68V15"]
+sources:
+  - title: "An exchange property of matroid"
+    authors: ["Wendy Chan"]
+    type: "paper"
+    id: "https://doi.org/10.1016/0012-365X(94)00071-3"
+    location: "Discrete Mathematics 146 (1995), 299–302"
+    relationship: "independently-proves"
+    note: >-
+      The rank-three existence theorem is classical. We derive existence
+      independently by exchange certificates and ask how many partitions
+      with pairwise disjoint families of blocks can always be guaranteed.
+      We do not attribute this stronger question to Chan.
+    author_endorsement: "not-contacted"
+  - title: "Rota's basis conjecture"
+    authors: ["The Formal Conjectures Authors"]
+    type: "other"
+    id: "https://github.com/google-deepmind/formal-conjectures/blob/96463dae49a17c55981549f7ee072988f793956e/FormalConjectures/Wikipedia/RotaBasisConjecture.lean"
+    location: "FormalConjectures/Wikipedia/RotaBasisConjecture.lean"
+    relationship: "formalizes"
+    note: >-
+      The matroid rank_le_three declaration is reproduced literally. The
+      vector-space variant motivates a separate theorem with a dimension
+      bound and more general scalars. The two partition results are extensions.
+    author_endorsement: "not-contacted"
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/96463dae49a17c55981549f7ee072988f793956e/FormalConjectures/Wikipedia/RotaBasisConjecture.lean"
+    relationship: "adapts"
+    note: "Apache-2.0. Source of the rank-bounded matroid statement and vector formulation."
+  - id: "https://github.com/shaivsaga/rota-basis-rank3-lean/tree/279cd05e143da631b349cd56a5358bf4f03b54c3"
+    relationship: "independent"
+    note: >-
+      This repository describes a Hall matching proof of the same ordinary
+      rank-at-most-three theorem. No proof code from it is used here.
+  - id: "https://github.com/Svyable/500/tree/da36c4adcbf2c068410c1e2547b3441621914c57"
+    relationship: "independent"
+    note: "Related paving-matroid development in all ranks at least three, with different assumptions and proof."
+status:
+  scope: >-
+    Four unconditional theorems. The two-partition lower bound and the
+    matching obstruction are specific to rank three. General rank is outside scope.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: "agent"
+      models: ["ChatGPT"]
+      framework: "OpenAI Codex"
+      tool_setup: "Lean 4, Mathlib, Python, C++ search, GitHub Actions, Comparator"
+      prompting_notes: "The maintainer requested a complete Lean result and a bridge to Formal Conjectures."
+  spend_usd: "not tracked"
+  notes: >-
+    The agent selected the strengthening, searched for certificates, wrote
+    and debugged the Lean proofs, generated the proof terms, and drafted
+    the documentation. Search software is outside the trusted proof.
+fidelity:
+  divergences: >-
+    No extra premise in rank_le_three. The vector theorem assumes n ≤ 3
+    and works over division rings. The two partitions are chosen jointly.
+    They may share points but cannot share a whole block. Neither one
+    can be prescribed by the theorem. No claim about larger ranks or
+    historical priority is made.
+review:
+  status: "self-assessed"
+  notes: >-
+    Machine checks include an exact source declaration comparison, Lean
+    elaboration, a transitive axiom report, and independent kernel replay
+    against a standalone Challenge. Only Challenge has statement holes.
+    No independent human mathematical review is claimed.
+alignment:
+  namespace: "RotaBasisConjecture"
+  statements:
+    - source: "Rank-three strengthening to two transversal partitions with no common basis"
+      lean: "RotaBasisConjecture.rota_basis_conjecture.variants.rank_three_two_partitions"
+      module: "Challenge"
+      status: "proved"
+      note: "Every block in one output is unequal as a set to every block in the other."
+    - source: "Nine-element obstruction to a third such partition"
+      lean: "RotaBasisConjecture.rota_basis_conjecture.variants.rank_three_sharp"
+      module: "Challenge"
+      status: "proved"
+      note: "Every three resolutions for this input have two with a common block."
+    - source: "Formal Conjectures rank_le_three and Chan's rank-three theorem"
+      lean: "RotaBasisConjecture.rota_basis_conjecture.variants.rank_le_three"
+      module: "Challenge"
+      status: "proved"
+      note: "Same namespace, hypotheses, and conclusion, including the ncard equalities."
+    - source: "Dimension-bounded extension of the vector-space formulation"
+      lean: "RotaBasisConjecture.rota_basis_conjecture.variants.vector_space_rank_le_three"
+      module: "Challenge"
+      status: "proved"
+      note: "Independent rows in dimensions at most three over a division ring, allowing repeated vectors between rows."

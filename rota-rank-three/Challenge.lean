@@ -21,10 +21,14 @@ public import Mathlib.Combinatorics.Matroid.Rank.ENat
 /-!
 # Rota's basis conjecture in ranks at most three
 
-The declaration below reproduces the solved rank bound from
+The first declaration reproduces the solved rank bound from
 FormalConjectures/Wikipedia/RotaBasisConjecture.lean, including the namespace.
 The matroid may have an infinite ground set. Pairwise disjointness is required
-of the given bases and again of the output bases.
+of the given bases and again of the output bases in that declaration.
+
+The vector result permits repetitions across rows. The two remaining
+theorems give a sharp multiplicity statement in rank three. Two partitions
+can be chosen with no common block, and three cannot always be chosen.
 -/
 @[expose] public section
 

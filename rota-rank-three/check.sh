@@ -6,6 +6,7 @@ lean --version | grep -F 'version 4.36.0'
 python3 generate.py | diff -u RotaCertificate.lean -
 python3 double.py | diff -u RotaDouble.lean -
 python3 preflight.py
+python3 example.py
 bash cache.sh
 lake build
 for src in RotaRules RotaCertificate RotaDouble RotaGrid Solution; do

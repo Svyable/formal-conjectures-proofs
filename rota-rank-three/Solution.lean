@@ -26,8 +26,9 @@ public import RotaGrid
 /-!
 # Rota's basis conjecture in ranks at most three
 
-The theorem statement is from Formal Conjectures. The proof enumerates each
-input basis and uses the row permutations supplied by `RotaThree.Grid.layout`.
+The rank-at-most-three statement is from Formal Conjectures. We also prove a
+sharp multiplicity result for rank three and a vector-space corollary. The
+proofs use the row permutations supplied by the grid lemmas.
 -/
 @[expose] public section
 
@@ -271,6 +272,7 @@ theorem rota_basis_conjecture.variants.rank_three_sharp :
   have covers (r : Fin 3) : ∃ i, f r i 0 = 0 := by
     have inj : Injective fun i => f r i 0 := by
       intro i j eq
+      change f r i 0 = f r j 0 at eq
       by_contra ne
       exact Set.disjoint_left.mp ((hF r).2.1 ne) (mem r i 0) (by rw [eq]; exact mem r j 0)
     exact (Finite.injective_iff_bijective.mp inj).2 0
