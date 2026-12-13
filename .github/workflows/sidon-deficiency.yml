@@ -1,0 +1,43 @@
+name: Sidon ordered deficiency exact-head audit
+on:
+  push:
+    branches:
+      - "research/156-signed-triple-moments-*"
+    paths:
+      - 'research/sidon-blockers/**'
+      - '.github/workflows/sidon-deficiency.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: research/sidon-blockers
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install pinned Lean
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Verify exact source and build
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          lean --version
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = db584cd6d46c92f209a44c0f1c829460d327499d
+          lake exe cache get
+          lake build SidonBlockers
+          lake env lean -DwarningAsError=true SidonDeficiency.lean | tee deficiency-axioms.log
+          python3 audit_deficiency.py deficiency-axioms.log
+          sha256sum SidonBlockers.lean SidonDeficiency.lean
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sidon-deficiency-exact-evidence
+          path: |
+            research/sidon-blockers/deficiency-axioms.log
+            research/sidon-blockers/lake-manifest.json
