@@ -15,6 +15,7 @@ limitations under the License.
 -/
 module
 
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Combinatorics.Matroid.Rank.ENat
 
 /-!
@@ -37,6 +38,15 @@ theorem rota_basis_conjecture.variants.rank_le_three {α : Type*} (M : Matroid �
     (hdisj : Pairwise (Disjoint on B)) :
     ∃ C : Fin n → Set α, (∀ i, M.IsBase (C i)) ∧ Pairwise (Disjoint on C) ∧
       ∀ i j, (C i ∩ B j).ncard = 1 := by
+  sorry
+
+/-- Extension to bases of a vector space. Positions in different rows can
+carry the same vector. The scalar division ring need not be commutative. -/
+theorem rota_basis_conjecture.variants.vector_space_rank_le_three {K V : Type*}
+    [DivisionRing K] [AddCommGroup V] [Module K V] (n : ℕ) (hn : n ≤ 3)
+    (hV : Module.finrank K V = n) (B : Fin n → Fin n → V)
+    (hB : ∀ i, LinearIndependent K (B i)) :
+    ∃ σ : Fin n → Equiv.Perm (Fin n), ∀ j, LinearIndependent K fun i ↦ B i (σ i j) := by
   sorry
 
 end RotaBasisConjecture
