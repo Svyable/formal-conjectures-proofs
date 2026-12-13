@@ -1,0 +1,42 @@
+name: Erdos 757 Pasch rigidity exact-head
+on:
+  push:
+    branches:
+      - 'research/757-pasch-rigidity-*'
+    paths:
+      - 'research/erdos757-pasch/**'
+      - '.github/workflows/erdos757-pasch.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: research/erdos757-pasch
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install pinned Lean
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build pinned project and audit exact head
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          lean --version
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = db584cd6d46c92f209a44c0f1c829460d327499d
+          lake exe cache get
+          lake env lean -DwarningAsError=true PaschRigidity.lean | tee verification.log
+          python3 audit.py verification.log
+          sha256sum PaschRigidity.lean
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pasch-exact-source-evidence
+          path: |
+            research/erdos757-pasch/verification.log
+            research/erdos757-pasch/lake-manifest.json
