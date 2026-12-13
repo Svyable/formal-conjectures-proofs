@@ -98,7 +98,7 @@ private theorem vectorExchange {K V ι : Type*} [DivisionRing K] [AddCommGroup V
   rintro X Y ⟨hx, cx⟩ ⟨hy, cy⟩ a ⟨ha, hay⟩
   let := (Set.finite_of_encard_eq_coe cy).fintype
   have card : Fintype.card Y = n := ENat.natCast_inj.mp ((Set.coe_fintypeCard Y).trans cy)
-  haveI : Nonempty Y := Fintype.card_pos_iff.mp (card.symm ▸ hn)
+  have : Nonempty Y := Fintype.card_pos_iff.mp (card.symm ▸ hn)
   have spans := hy.linearIndependent.span_eq_top_of_card_eq_finrank (card.trans hV.symm)
   let S := Submodule.span K (v '' (X \ {a}))
   obtain ⟨b, hb, out⟩ : ∃ b ∈ Y, v b ∉ S := by
@@ -123,7 +123,7 @@ theorem rota_basis_conjecture.variants.vector_space_rank_le_three {K V : Type*}
     (hB : ∀ i, LinearIndependent K (B i)) :
     ∃ σ : Fin n → Equiv.Perm (Fin n), ∀ j, LinearIndependent K fun i ↦ B i (σ i j) := by
   by_cases h : n = 0
-  · subst n
+  · obtain rfl := h
     exact ⟨fun _ => Equiv.refl _, fun j => Fin.elim0 j⟩
   have hn' : 0 < n := Nat.pos_of_ne_zero h
   let A (i j : Fin n) := (i,j)

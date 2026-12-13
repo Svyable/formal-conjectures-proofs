@@ -4,8 +4,12 @@ cd "$(dirname "$0")"
 ulimit -s 65536
 lean --version | grep -F 'version 4.36.0'
 python3 generate.py | diff -u RotaCertificate.lean -
-lake exe cache get Mathlib.Combinatorics.Matroid.Rank.ENat Mathlib.Tactic.FinCases Mathlib.Tactic.Tauto Mathlib.Tactic.Choose Mathlib.LinearAlgebra.FiniteDimensional.Lemmas Mathlib.Combinatorics.Matroid.IndepAxioms
+python3 preflight.py
+bash cache.sh
 lake build
+for src in RotaRules RotaCertificate RotaGrid Solution; do
+  lake env lean -DwarningAsError=true "$src.lean"
+done
 lake env lean -DwarningAsError=true Audit.lean | tee audit.log
 python3 - <<'PY'
 from pathlib import Path

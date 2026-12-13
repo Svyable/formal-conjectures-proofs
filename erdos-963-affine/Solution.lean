@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-! Free variant inspired by Erdős 963. Finite indexed subsets, not the
 original open extremal theorem. A two-coordinate collision is permanent;
