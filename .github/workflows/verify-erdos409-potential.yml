@@ -1,0 +1,44 @@
+name: Verify Erdos 409 finite potential
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-409/**'
+      - '.github/workflows/verify-erdos409-potential.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research/erdos-409/**'
+      - '.github/workflows/verify-erdos409-potential.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          lake-package-directory: research/erdos-409
+          build: false
+      - name: Exact proof and replay
+        working-directory: research/erdos-409
+        run: |
+          set -euo pipefail
+          lake env lean -DwarningAsError=true Potential.lean | tee axioms.txt
+          python3 - <<'PY'
+          import pathlib,re
+          s=pathlib.Path('axioms.txt').read_text()
+          names=('mixed_step_height','composite_split','step_decreases',
+                 'iterations_le_height_add_exceptions','exists_prime_iterate_le',
+                 'least_prime_iterate_le')
+          for name in names:
+              m=re.search(r"'Erdos409Potential\."+name+r"' depends on axioms: \[(.*?)\]",s,re.S)
+              assert m,name
+              assert set(x.strip() for x in m.group(1).split(',')) <= {'propext','Classical.choice','Quot.sound'},m.group()
+          assert not re.search(r'\b(sorry|admit|native_decide|axiom)\b',pathlib.Path('Potential.lean').read_text().replace('#print axioms',''))
+          PY
+          python3 replay.py
