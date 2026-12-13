@@ -1,0 +1,42 @@
+/-
+Copyright 2026 The Formal Conjectures Authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-/
+module
+
+public import Mathlib.Combinatorics.Matroid.Rank.ENat
+
+/-!
+# Rota's basis conjecture in ranks at most three
+
+The declaration below reproduces the solved rank bound from
+FormalConjectures/Wikipedia/RotaBasisConjecture.lean, including the namespace.
+The matroid may have an infinite ground set. Pairwise disjointness is required
+of the given bases and again of the output bases.
+-/
+@[expose] public section
+
+namespace RotaBasisConjecture
+
+open Function
+
+/-- The rank-three case is due to Wendy Chan (1995). -/
+theorem rota_basis_conjecture.variants.rank_le_three {α : Type*} (M : Matroid α) (n : ℕ)
+    (hn : n ≤ 3) (hr : M.eRank = n) (B : Fin n → Set α) (hB : ∀ i, M.IsBase (B i))
+    (hdisj : Pairwise (Disjoint on B)) :
+    ∃ C : Fin n → Set α, (∀ i, M.IsBase (C i)) ∧ Pairwise (Disjoint on C) ∧
+      ∀ i j, (C i ∩ B j).ncard = 1 := by
+  sorry
+
+end RotaBasisConjecture

@@ -1,6 +1,6 @@
 name = "RotaRankThree"
 version = "0.1.0"
-defaultTargets = ["RotaGrid"]
+defaultTargets = ["Challenge", "Solution"]
 
 [leanOptions]
 autoImplicit = false
@@ -19,3 +19,9 @@ name = "RotaCertificate"
 
 [[lean_lib]]
 name = "RotaGrid"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"

@@ -141,4 +141,68 @@ theorem Grid.three {A : I → I → α} (h : Grid M A) : Layout M A := by
   · exact v
   · exact w
 
+theorem range2 (f : Fin 2 → α) : Set.range f = {f 0, f 1} := by
+  ext x
+  simp only [Set.mem_range, Set.mem_insert_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨i, rfl⟩
+    fin_cases i <;> simp
+  · rintro (rfl|rfl)
+    · exact ⟨0, rfl⟩
+    · exact ⟨1, rfl⟩
+
+theorem neighbor {a b c d : α} (h : M.IsBase {a,b}) (k : M.IsBase {c,d})
+    (ab : a ≠ b) (bc : b ≠ c) (bd : b ≠ d) :
+    M.IsBase {a,c} ∨ M.IsBase {a,d} := by
+  obtain ⟨y, ⟨hy, _⟩, e⟩ := h.exchange k
+    (show b ∈ ({a,b} : Set α) \ {c,d} by simp [bc, bd])
+  have diff : ({a,b} : Set α) \ {b} = {a} := by
+    ext; simp only [Set.mem_sdiff, Set.mem_insert_iff, Set.mem_singleton_iff]; grind
+  rw [diff, Set.pair_comm] at e
+  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
+  rcases hy with rfl|rfl
+  · exact .inl e
+  · exact .inr e
+
+theorem Grid.two {A : Fin 2 → Fin 2 → α} (h : Grid M A) : Layout M A := by
+  have row (i : Fin 2) := h.row i
+  simp only [range2] at row
+  have rev (i : Fin 2) : M.IsBase {A i 1, A i 0} := by
+    rw [Set.pair_comm]; exact row i
+  have diff (i : Fin 2) : A i 0 ≠ A i 1 := fun e => absurd (h.one e).2 (by decide)
+  have cross (i j : Fin 2) : A 0 i ≠ A 1 j := fun e => absurd (h.one e).1 (by decide)
+  have e₀ := neighbor (row 0) (row 1) (diff _) (cross _ _) (cross _ _)
+  have e₁ := neighbor (rev 0) (row 1) (diff _).symm (cross _ _) (cross _ _)
+  have f₀ := neighbor (row 1) (row 0) (diff _) (cross _ _).symm (cross _ _).symm
+  have f₁ := neighbor (rev 1) (row 0) (diff _).symm (cross _ _).symm (cross _ _).symm
+  rw [Set.pair_comm (A 1 0) (A 0 0), Set.pair_comm (A 1 0) (A 0 1)] at f₀
+  rw [Set.pair_comm (A 1 1) (A 0 0), Set.pair_comm (A 1 1) (A 0 1)] at f₁
+  have matching : (M.IsBase {A 0 0, A 1 0} ∧ M.IsBase {A 0 1, A 1 1}) ∨
+      (M.IsBase {A 0 0, A 1 1} ∧ M.IsBase {A 0 1, A 1 0}) := by tauto
+  rcases matching with ⟨u,v⟩|⟨u,v⟩
+  · refine ⟨fun _ => Equiv.refl _, fun j => ?_⟩
+    rw [range2]
+    fin_cases j
+    · exact u
+    · exact v
+  · refine ⟨fun i => if i = 0 then Equiv.refl _ else Equiv.swap 0 1, fun j => ?_⟩
+    rw [range2]
+    fin_cases j
+    · exact u
+    · exact v
+
+theorem Grid.layout {A : Fin n → Fin n → α} (h : Grid M A) (hn : n ≤ 3) :
+    Layout M A := by
+  rcases (show n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 by omega) with rfl|rfl|rfl|rfl
+  · exact ⟨fun _ => Equiv.refl _, fun j => Fin.elim0 j⟩
+  · refine ⟨fun _ => Equiv.refl _, fun j => ?_⟩
+    have eq : (fun i => A i ((Equiv.refl (Fin 1)) j)) = A j := by
+      funext i
+      rw [Subsingleton.elim i j]
+      rfl
+    rw [eq]
+    exact h.row j
+  · exact h.two
+  · exact h.three
+
 end RotaThree
