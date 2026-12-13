@@ -47,8 +47,9 @@ private theorem two_le_card_of_mem_ne {α : Type*} [DecidableEq α]
 private theorem triple_mem {A : Finset ℤ} {t a b c : ℤ}
     (ha : a ∈ A) (hb : b ∈ A) (hc : c ∈ A) (h : a + b - c = t) :
     (a, b, c) ∈ tripleFiber A t := by
-  simp only [tripleFiber, Finset.mem_filter, Finset.mem_product, tripleValue]
-  exact ⟨⟨ha, hb, hc⟩, h⟩
+  unfold tripleFiber
+  exact Finset.mem_filter.mpr
+    ⟨Finset.mem_product.mpr ⟨ha, Finset.mem_product.mpr ⟨hb,hc⟩⟩, h⟩
 
 private theorem two_triples {A : Finset ℤ} {t a b c : ℤ}
     (ha : a ∈ A) (hb : b ∈ A) (hc : c ∈ A) (hne : a ≠ b)
@@ -63,18 +64,22 @@ private theorem diagonal_charge {A : Finset ℤ} {t a c : ℤ}
     (ha : a ∈ A) (hc : c ∈ A) (hne : a ≠ c) (h : 2 * a - c = t) :
     1 ≤ (diagonalFiber A t).card := by
   apply one_le_card_of_mem (x := (a,c))
-  simp only [diagonalFiber, Finset.mem_filter, Finset.mem_offDiag, diagonalValue]
-  exact ⟨⟨ha,hc,hne⟩,h⟩
+  unfold diagonalFiber
+  exact Finset.mem_filter.mpr ⟨Finset.mem_offDiag.mpr ⟨ha,hc,hne⟩, h⟩
 
 private theorem midpoint_charge {A : Finset ℤ} {t a b : ℤ}
     (ha : a ∈ A) (hb : b ∈ A) (hne : a ≠ b) (h : 2 * t = a + b) :
     2 ≤ (midpointFiber A t).card := by
   have h₁ : (a,b) ∈ midpointFiber A t := by
-    simp only [midpointFiber, Finset.mem_filter, Finset.mem_offDiag, midpointValue]
-    exact ⟨⟨ha,hb,hne⟩,by omega⟩
+    unfold midpointFiber
+    refine Finset.mem_filter.mpr ⟨Finset.mem_offDiag.mpr ⟨ha,hb,hne⟩, ?_⟩
+    change (a+b)/2 = t
+    omega
   have h₂ : (b,a) ∈ midpointFiber A t := by
-    simp only [midpointFiber, Finset.mem_filter, Finset.mem_offDiag, midpointValue]
-    exact ⟨⟨hb,ha,Ne.symm hne⟩,by omega⟩
+    unfold midpointFiber
+    refine Finset.mem_filter.mpr ⟨Finset.mem_offDiag.mpr ⟨hb,ha,Ne.symm hne⟩, ?_⟩
+    change (b+a)/2 = t
+    omega
   apply two_le_card_of_mem_ne h₁ h₂
   intro he
   exact hne (congrArg Prod.fst he)
