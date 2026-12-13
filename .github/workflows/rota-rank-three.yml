@@ -1,0 +1,66 @@
+name: Rota rank three
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'rota-rank-three/**'
+      - '.github/workflows/rota-rank-three.yml'
+  pull_request:
+    paths:
+      - 'rota-rank-three/**'
+      - '.github/workflows/rota-rank-three.yml'
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install elan
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Verify exact commit
+        working-directory: rota-rank-three
+        run: |
+          git rev-parse HEAD
+          export MATHLIB_NO_CACHE_ON_UPDATE=1
+          bash check.sh
+  comparator:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install elan
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compare both theorems with the standalone Challenge
+        working-directory: rota-rank-three
+        run: |
+          git rev-parse HEAD
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          export MATHLIB_NO_CACHE_ON_UPDATE=1
+          bash cache.sh
+          bash compare.sh
+  # Advisory test of the maintainer submission settings in this repository.
+  # This reusable workflow has no Palomar credentials or registry state.
+  palomar-preflight:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@e54accd4d2753bddebc7a485cad6f6ca73ec6df5
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.event.pull_request.head.sha }}
+      pipeline_commit: e54accd4d2753bddebc7a485cad6f6ca73ec6df5
+      request_id: rotathree001
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"project_path":"rota-rank-three","comparator_config_path":"rota-rank-three/comparator.json","formalization_metadata_path":"rota-rank-three/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'

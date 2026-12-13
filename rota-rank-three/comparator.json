@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "RotaBasisConjecture.rota_basis_conjecture.variants.rank_le_three",
+    "RotaBasisConjecture.rota_basis_conjecture.variants.vector_space_rank_le_three",
+    "RotaBasisConjecture.rota_basis_conjecture.variants.rank_three_two_partitions",
+    "RotaBasisConjecture.rota_basis_conjecture.variants.rank_three_sharp"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

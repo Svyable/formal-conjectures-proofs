@@ -1,0 +1,8 @@
+module
+
+import Solution
+
+#print axioms RotaBasisConjecture.rota_basis_conjecture.variants.rank_le_three
+#print axioms RotaBasisConjecture.rota_basis_conjecture.variants.vector_space_rank_le_three
+#print axioms RotaBasisConjecture.rota_basis_conjecture.variants.rank_three_two_partitions
+#print axioms RotaBasisConjecture.rota_basis_conjecture.variants.rank_three_sharp
