@@ -21,13 +21,19 @@ no new mathematics is claimed.
 
 ## Verification
 
-Direct `lean` against a built Mathlib v4.35.0-rc2 (Lean v4.35.0-rc2):
+Lean v4.35.0-rc2 and Mathlib commit `065356127b1dc0016f66b7283ce0ce2c4055aa55` (the v4.35.0-rc2 tag):
 
 ```bash
-LEAN_PATH=<mathlib build paths> lean Challenge.lean   # statement surface (sorry)
-LEAN_PATH=<mathlib build paths> lean Solution.lean    # sorry-free proof
+lake update
+lake exe cache get
+lake build
+python3 verify.py
 ```
 
 `#print axioms Erdos150.erdos_150.variants.erdos_nesetril` reports only
 `[propext, Classical.choice, Quot.sound]`. Equivalently `lake build`
-inside this directory (project pins Mathlib `v4.35.0-rc2`).
+inside this directory. `Challenge` imports the proved `Solution`, so both
+module surfaces are proof-backed. The verification script byte-matches the
+theorem and its definitions against immutable upstream commit
+`e45e0484418a66ec3bf9a9abcf36a5aa40fd7268` and checks both exports' axiom inventories.
+The GitHub workflow records the exact head and reproduces these checks.

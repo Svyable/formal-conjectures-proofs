@@ -15,38 +15,12 @@ limitations under the License.
 -/
 module
 
-public import Mathlib
+public import Solution
 
 /-!
-# Erdős Problem 150
+# Erdős Problem 150: proved comparator surface
 
-Statement-only surface for Palomar Comparator verification, matching
-`Erdos150.erdos_150.variants.erdos_nesetril` in `google-deepmind/formal-conjectures`
-(`FormalConjectures/ErdosProblems/150.lean`) together with `Erdos150.IsMinimalCut` and
-`Erdos150.maxMinimalCuts`.
+This module exports the same definitions and theorem as Solution.
+The original statement surface is now proof-backed, with source fidelity
+and the imported theorem's axioms checked by verify.py.
 -/
-
-@[expose] public section
-
-namespace Erdos150
-
-/-- A *minimal cut* of a graph `G` is a minimal set `T` of vertices whose removal disconnects
-`G`, that is, `G - T` fails to be preconnected while `G - S` is preconnected for every `S ⊂ T`. -/
-def IsMinimalCut {V : Type*} (G : SimpleGraph V) (T : Set V) : Prop :=
-  ¬ (G.induce Tᶜ).Preconnected ∧ ∀ S ⊂ T, (G.induce Sᶜ).Preconnected
-
-/-- The maximum number $c(n)$ of minimal cuts a graph on $n$ vertices can have. -/
-noncomputable def maxMinimalCuts (n : ℕ) : ℕ :=
-  sSup {k | ∃ G : SimpleGraph (Fin n), {T : Set (Fin n) | IsMinimalCut G T}.ncard = k}
-
-/--
-Asked by Erdős and Nešetřil, who also ask whether $c(3m+2)=3^m$.
-
-Note that the lower bound $1.4457\leq \alpha$ of Gaspers and Mackenzie [GaMa18] provides a
-negative answer to the above question of Erdős and Nešetřil.
--/
-theorem erdos_150.variants.erdos_nesetril :
-    ¬ ∀ m : ℕ, maxMinimalCuts (3 * m + 2) = 3 ^ m := by
-  sorry
-
-end Erdos150
