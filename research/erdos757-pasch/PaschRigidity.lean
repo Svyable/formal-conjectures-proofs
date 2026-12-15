@@ -911,8 +911,7 @@ theorem witness_realizes_pasch : Function.Injective witness ∧ WeakSix witness 
     change (witnessNat i : ℝ) + (witnessNat j : ℝ) =
       (witnessNat k : ℝ) + (witnessNat l : ℝ) at h
     exact_mod_cast h
-  · change IsAP (7 : ℝ) 0 14 ∧ IsAP 7 8 9 ∧ IsAP 4 0 8 ∧ IsAP 4 14 9
-    norm_num [IsAP]
+  · norm_num [Pasch, witness, witnessNat, IsAP]
 
 #print axioms pasch_affine_rigidity
 #print axioms witness_realizes_pasch
