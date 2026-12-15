@@ -1,0 +1,7 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": ["Erdos150.erdos_150.variants.erdos_nesetril"],
+  "definition_names": ["Erdos150.IsMinimalCut", "Erdos150.maxMinimalCuts"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

@@ -1,0 +1,44 @@
+name: Erdos 150 exact-source verification
+on:
+  push:
+    paths:
+      - 'erdos-150/**'
+      - '.github/workflows/erdos150.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: erdos-150
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build pinned proof package
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          lean --version
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 065356127b1dc0016f66b7283ce0ce2c4055aa55
+          lake exe cache get
+          lake build
+      - name: Check source fidelity and all module exports
+        run: |
+          set -euo pipefail
+          python3 verify.py | tee verification.log
+          sha256sum Challenge.lean Solution.lean
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: erdos150-verification
+          path: |
+            erdos-150/verification.log
+            erdos-150/lake-manifest.json

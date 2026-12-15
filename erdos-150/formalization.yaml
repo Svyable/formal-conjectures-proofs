@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Erdos Problem 150 (Erdos-Nesetril Variant)"
+  description: >-
+    Formal Lean 4 proof of the Erdos-Nesetril variant of Erdos Problem 150
+    (`Erdos150.erdos_150.variants.erdos_nesetril` in
+    google-deepmind/formal-conjectures): it is not the case that
+    maxMinimalCuts (3m + 2) = 3^m for all m. The negation already fails at
+    m = 1, because the cycle graph C5 on five vertices has at least five
+    minimal cuts (the five non-adjacent pairs), so maxMinimalCuts 5 >= 5 != 3^1.
+  authors:
+    - name: "Sven Benson"
+      github: "Svyable"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - name: "Sven Benson"
+      github: "Svyable"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C40", "05C75"]
+
+sources:
+  - title: "Problems and results in combinatorial analysis and graph theory"
+    authors:
+      - "Paul Erdos"
+    type: "article"
+    location: "Discrete Math. 81 (1988), 81-92"
+    relationship: "background"
+    note: >-
+      Erdos (1988, pp. 81-92) asks, with Nesetril, whether the maximum number
+      c(n) of minimal cuts in an n-vertex graph satisfies c(3m+2) = 3^m.
+      This is a classical formalization of a known answer (negated already at
+      m = 1 by the explicit C5 example certified here); no new mathematics and
+      no priority claim is made. The literature's general negative answer via
+      the bound 1.4457 <= alpha is Gaspers-Mackenzie (2018), recorded in the
+      formal-conjectures docstring, but the m = 1 failure is elementary and
+      self-contained.
+  - title: "Erdos Problem 150"
+    authors: []
+    type: "article"
+    location: "https://www.erdosproblems.com/150"
+    relationship: "background"
+    note: "Problem page for Erdos Problem 150 (minimal cuts, question of Erdos and Nesetril)."
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/150.lean"
+    relationship: "builds-on"
+    note: "Proves the exact statement Erdos150.erdos_150.variants.erdos_nesetril from google-deepmind/formal-conjectures."
+
+status:
+  scope: >-
+    Complete sorry-free proof of Erdos150.erdos_150.variants.erdos_nesetril using
+    only standard Lean axioms (propext, Classical.choice, Quot.sound).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Muse Ember 1.1 Free"]
+      framework: "AI-assisted Lean 4 formalization workflow via OpenCode"
+      tool_setup: "AI-assisted Lean 4 formalization and proof engineering with Mathlib"
+      cost:
+        wall_time: "under one hour"
+        spend_usd: "not tracked"
+        hardware: "standard workstation (macOS, arm64)"
+      prompting_notes: "Explicit C5 witness; each of the five non-adjacent pairs certified a minimal cut by kernel decide on Mathlib's decidable Preconnected instance for induced subgraphs of C5; proper-subset casing done manually."
+  spend_usd: "not tracked"
+  notes: "Human-directed problem selection, decomposition, review, and verification combined with AI-assisted Lean 4 proof drafting."
+
+fidelity:
+  divergences: "none known"
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Sven Benson"
+  notes: >-
+    Statement byte-matched against FormalConjectures/ErdosProblems/150.lean
+    (definitions IsMinimalCut and maxMinimalCuts and the target theorem);
+    Solution.lean compiles with Lean v4.35.0-rc2 against Mathlib v4.35.0-rc2
+    using direct lean with LEAN_PATH to a built Mathlib; #print axioms shows
+    only propext, Classical.choice, Quot.sound.
+
+alignment:
+  namespace: "Erdos150"
+  statements:
+    - source: "Erdos (1988), Discrete Math. 81, 81-92 (question of Erdos and Nesetril on minimal cuts)"
+      lean: "Erdos150.erdos_150.variants.erdos_nesetril"
+      module: "Challenge"
+      status: "proved"
+      note: "Exact match to FormalConjectures/ErdosProblems/150.lean."
+
+acknowledgements: "Built on Lean 4, Mathlib4, and google-deepmind/formal-conjectures."
